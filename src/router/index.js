@@ -1,37 +1,44 @@
-import { defineRouter } from '#q-app/wrappers'
-import {
-  createRouter,
-  createMemoryHistory,
-  createWebHistory,
-  createWebHashHistory,
-} from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router'
 import routes from './routes'
 
-/*
- * If not building with SSR mode, you can
- * directly export the Router instantiation;
- *
- * The function below can be async too; either use
- * async/await or return a Promise which resolves
- * with the Router instance.
- */
-
-export default defineRouter(function (/* { store, ssrContext } */) {
-  const createHistory = process.env.SERVER
-    ? createMemoryHistory
-    : process.env.VUE_ROUTER_MODE === 'history'
-      ? createWebHistory
-      : createWebHashHistory
-
-  const Router = createRouter({
-    scrollBehavior: () => ({ left: 0, top: 0 }),
-    routes,
-
-    // Leave this as is and make changes in quasar.conf.js instead!
-    // quasar.conf.js -> build -> vueRouterMode
-    // quasar.conf.js -> build -> publicPath
-    history: createHistory(process.env.VUE_ROUTER_BASE),
-  })
-
-  return Router
+const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
+  routes,
+  scrollBehavior: () => ({ left: 0, top: 0 }),
 })
+
+router.beforeEach((to, from, next) => {
+  const accessToken = localStorage.getItem('access_token')
+  const user = localStorage.getItem('user')
+  const requiresAuth = to.matched.some(record => record.meta.requiresAuth)
+
+  // Check if route requires authentication
+  if (requiresAuth) {
+    // If no token or no user data, redirect to login
+    if (!accessToken || !user) {
+      // Clear any stale data
+      localStorage.removeItem('access_token')
+      localStorage.removeItem('refresh_token')
+      localStorage.removeItem('user')
+
+      next({
+        name: 'login',
+        query: { redirect: to.fullPath }
+      })
+      return
+    }
+
+    // Token exists, allow access
+    next()
+  } else {
+    // Public route
+    if (accessToken && (to.path === '/login' || to.path === '/signup')) {
+      // Already logged in, redirect to dashboard
+      next({ name: 'dashboard' })
+    } else {
+      next()
+    }
+  }
+})
+
+export default router

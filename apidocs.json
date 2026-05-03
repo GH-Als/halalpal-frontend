@@ -1,0 +1,1288 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "HalalPal API",
+    "description": "Shariah-compliant personal finance management system",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/auth/signup": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Register a new user",
+        "description": "Create a new user account with email, password, and full name",
+        "operationId": "signup_api_auth_signup_post",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/SignupRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/AuthResponse" } }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Login user",
+        "description": "Authenticate user with email and password",
+        "operationId": "login_api_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/LoginRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/AuthResponse" } }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Logout user",
+        "description": "Sign out user and invalidate session",
+        "operationId": "logout_api_auth_logout_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": { "type": "string", "title": "Authorization" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": { "application/json": { "schema": {} } }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": ["Authentication"],
+        "summary": "Get current user",
+        "description": "Get current authenticated user profile",
+        "operationId": "get_current_user_profile_api_auth_me_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": { "type": "string", "title": "Authorization" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/UserProfile" } }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/refresh": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Refresh access token",
+        "description": "Obtain new access token using refresh token",
+        "operationId": "refresh_token_api_auth_refresh_post",
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/RefreshTokenRequest" } }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/TokenResponse" } }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/transactions": {
+      "get": {
+        "tags": ["Transactions"],
+        "summary": "Get transactions",
+        "description": "Get paginated list of transactions with optional filters",
+        "operationId": "get_transactions_api_transactions_get",
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "description": "Filter by category",
+              "title": "Category"
+            },
+            "description": "Filter by category"
+          },
+          {
+            "name": "start_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string", "format": "date" }, { "type": "null" }],
+              "description": "Filter from date",
+              "title": "Start Date"
+            },
+            "description": "Filter from date"
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string", "format": "date" }, { "type": "null" }],
+              "description": "Filter to date",
+              "title": "End Date"
+            },
+            "description": "Filter to date"
+          },
+          {
+            "name": "min_amount",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "number" }, { "type": "string" }, { "type": "null" }],
+              "description": "Minimum amount",
+              "title": "Min Amount"
+            },
+            "description": "Minimum amount"
+          },
+          {
+            "name": "max_amount",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "number" }, { "type": "string" }, { "type": "null" }],
+              "description": "Maximum amount",
+              "title": "Max Amount"
+            },
+            "description": "Maximum amount"
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "description": "Search merchant or description",
+              "title": "Search"
+            },
+            "description": "Search merchant or description"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Page number",
+              "default": 1,
+              "title": "Page"
+            },
+            "description": "Page number"
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Items per page",
+              "default": 50,
+              "title": "Page Size"
+            },
+            "description": "Items per page"
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": { "type": "string", "title": "Authorization" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TransactionListResponse" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Transactions"],
+        "summary": "Create transaction",
+        "description": "Create a new transaction and update account balance",
+        "operationId": "create_transaction_api_transactions_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": { "type": "string", "title": "Authorization" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/TransactionCreate" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Transaction" } }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/transactions/summary": {
+      "get": {
+        "tags": ["Transactions"],
+        "summary": "Get transaction summary",
+        "description": "Get spending summary with income, expenses, and category breakdown",
+        "operationId": "get_transaction_summary_api_transactions_summary_get",
+        "parameters": [
+          {
+            "name": "start_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string", "format": "date" }, { "type": "null" }],
+              "description": "Summary start date",
+              "title": "Start Date"
+            },
+            "description": "Summary start date"
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string", "format": "date" }, { "type": "null" }],
+              "description": "Summary end date",
+              "title": "End Date"
+            },
+            "description": "Summary end date"
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": { "type": "string", "title": "Authorization" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TransactionSummary" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/transactions/{transaction_id}": {
+      "get": {
+        "tags": ["Transactions"],
+        "summary": "Get transaction by ID",
+        "description": "Get a single transaction by its ID",
+        "operationId": "get_transaction_api_transactions__transaction_id__get",
+        "parameters": [
+          {
+            "name": "transaction_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "title": "Transaction Id" }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": { "type": "string", "title": "Authorization" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Transaction" } }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": ["Transactions"],
+        "summary": "Update transaction",
+        "description": "Update transaction category or description",
+        "operationId": "update_transaction_api_transactions__transaction_id__patch",
+        "parameters": [
+          {
+            "name": "transaction_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "title": "Transaction Id" }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": { "type": "string", "title": "Authorization" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/TransactionUpdate" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Transaction" } }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Transactions"],
+        "summary": "Delete transaction",
+        "description": "Delete a transaction and update account balance",
+        "operationId": "delete_transaction_api_transactions__transaction_id__delete",
+        "parameters": [
+          {
+            "name": "transaction_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "title": "Transaction Id" }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": { "type": "string", "title": "Authorization" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": { "application/json": { "schema": {} } }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/zakat/nisab": {
+      "get": {
+        "tags": ["Zakat"],
+        "summary": "Get current nisab thresholds",
+        "description": "Get current nisab thresholds in AED based on gold and silver prices",
+        "operationId": "get_nisab_api_zakat_nisab_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/NisabResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/api/zakat/calculate": {
+      "post": {
+        "tags": ["Zakat"],
+        "summary": "Calculate Zakat",
+        "description": "Calculate Zakat based on assets and liabilities without saving",
+        "operationId": "calculate_zakat_api_zakat_calculate_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": { "type": "string", "title": "Authorization" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ZakatCalculationRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ZakatBreakdown" } }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/zakat/save": {
+      "post": {
+        "tags": ["Zakat"],
+        "summary": "Calculate and save Zakat assessment",
+        "description": "Calculate Zakat and save the assessment to database",
+        "operationId": "save_zakat_assessment_api_zakat_save_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": { "type": "string", "title": "Authorization" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ZakatCalculationRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ZakatAssessmentResponse" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/zakat/history": {
+      "get": {
+        "tags": ["Zakat"],
+        "summary": "Get Zakat assessment history",
+        "description": "Get all past Zakat assessments for the current user",
+        "operationId": "get_zakat_history_api_zakat_history_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": { "type": "string", "title": "Authorization" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ZakatHistoryResponse" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/seed/user-data": {
+      "post": {
+        "tags": ["Seed Data"],
+        "summary": "Seed user test data",
+        "description": "Create test accounts and transactions for the authenticated user (development only)",
+        "operationId": "seed_user_data_api_seed_user_data_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": { "type": "string", "title": "Authorization" }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": { "application/json": { "schema": {} } }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "summary": "Root",
+        "description": "Health check endpoint.",
+        "operationId": "root__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": { "application/json": { "schema": {} } }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health Check",
+        "description": "Detailed health check endpoint.",
+        "operationId": "health_check_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": { "application/json": { "schema": {} } }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AuthResponse": {
+        "properties": {
+          "user": {
+            "allOf": [{ "$ref": "#/components/schemas/UserProfile" }],
+            "description": "User profile information"
+          },
+          "session": {
+            "allOf": [{ "$ref": "#/components/schemas/TokenResponse" }],
+            "description": "Session and token information"
+          }
+        },
+        "type": "object",
+        "required": ["user", "session"],
+        "title": "AuthResponse",
+        "description": "Complete authentication response with user and session data."
+      },
+      "CategorySummary": {
+        "properties": {
+          "category": { "type": "string", "title": "Category", "description": "Category name" },
+          "total": {
+            "type": "string",
+            "title": "Total",
+            "description": "Total amount for this category"
+          },
+          "count": { "type": "integer", "title": "Count", "description": "Number of transactions" },
+          "percentage": {
+            "type": "string",
+            "title": "Percentage",
+            "description": "Percentage of total spending"
+          }
+        },
+        "type": "object",
+        "required": ["category", "total", "count", "percentage"],
+        "title": "CategorySummary",
+        "description": "Category spending summary."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": { "$ref": "#/components/schemas/ValidationError" },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "LoginRequest": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email",
+            "description": "User's email address"
+          },
+          "password": { "type": "string", "title": "Password", "description": "User's password" }
+        },
+        "type": "object",
+        "required": ["email", "password"],
+        "title": "LoginRequest",
+        "description": "User login request model."
+      },
+      "NisabResponse": {
+        "properties": {
+          "gold_price_per_gram": {
+            "type": "string",
+            "title": "Gold Price Per Gram",
+            "description": "Current gold price per gram in AED"
+          },
+          "silver_price_per_gram": {
+            "type": "string",
+            "title": "Silver Price Per Gram",
+            "description": "Current silver price per gram in AED"
+          },
+          "gold_nisab_aed": {
+            "type": "string",
+            "title": "Gold Nisab Aed",
+            "description": "Gold nisab threshold (85g * gold price) in AED"
+          },
+          "silver_nisab_aed": {
+            "type": "string",
+            "title": "Silver Nisab Aed",
+            "description": "Silver nisab threshold (595g * silver price) in AED"
+          },
+          "last_updated": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Updated",
+            "description": "Timestamp when prices were last updated"
+          }
+        },
+        "type": "object",
+        "required": [
+          "gold_price_per_gram",
+          "silver_price_per_gram",
+          "gold_nisab_aed",
+          "silver_nisab_aed",
+          "last_updated"
+        ],
+        "title": "NisabResponse",
+        "description": "Current nisab thresholds based on gold and silver prices."
+      },
+      "RefreshTokenRequest": {
+        "properties": {
+          "refresh_token": {
+            "type": "string",
+            "title": "Refresh Token",
+            "description": "Refresh token to obtain new access token"
+          }
+        },
+        "type": "object",
+        "required": ["refresh_token"],
+        "title": "RefreshTokenRequest",
+        "description": "Refresh token request model."
+      },
+      "SignupRequest": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email",
+            "description": "User's email address"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "title": "Password",
+            "description": "User's password (min 8 characters)"
+          },
+          "full_name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Full Name",
+            "description": "User's full name"
+          }
+        },
+        "type": "object",
+        "required": ["email", "password", "full_name"],
+        "title": "SignupRequest",
+        "description": "User signup request model."
+      },
+      "TokenResponse": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token",
+            "description": "JWT access token"
+          },
+          "token_type": {
+            "type": "string",
+            "title": "Token Type",
+            "description": "Token type",
+            "default": "bearer"
+          },
+          "expires_in": {
+            "type": "integer",
+            "title": "Expires In",
+            "description": "Token expiration time in seconds"
+          },
+          "refresh_token": {
+            "type": "string",
+            "title": "Refresh Token",
+            "description": "Refresh token for obtaining new access token"
+          }
+        },
+        "type": "object",
+        "required": ["access_token", "expires_in", "refresh_token"],
+        "title": "TokenResponse",
+        "description": "Authentication token response model."
+      },
+      "Transaction": {
+        "properties": {
+          "id": { "type": "string", "title": "Id", "description": "Transaction unique identifier" },
+          "user_id": {
+            "type": "string",
+            "title": "User Id",
+            "description": "User ID who owns this transaction"
+          },
+          "account_id": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Account Id",
+            "description": "Account ID"
+          },
+          "transaction_id": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Transaction Id",
+            "description": "External transaction ID"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date",
+            "description": "Transaction date"
+          },
+          "merchant": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Merchant",
+            "description": "Merchant name"
+          },
+          "description": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Description",
+            "description": "Transaction description"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category",
+            "description": "Transaction category"
+          },
+          "amount": { "type": "string", "title": "Amount", "description": "Transaction amount" },
+          "currency": {
+            "type": "string",
+            "title": "Currency",
+            "description": "Transaction currency"
+          },
+          "type": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Type",
+            "description": "Transaction type"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "Record creation timestamp"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At",
+            "description": "Record update timestamp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "user_id",
+          "date",
+          "category",
+          "amount",
+          "currency",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "Transaction",
+        "description": "Complete transaction model with all fields."
+      },
+      "TransactionCreate": {
+        "properties": {
+          "account_id": { "type": "string", "title": "Account Id", "description": "Account ID" },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date",
+            "description": "Transaction date"
+          },
+          "merchant": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Merchant",
+            "description": "Merchant name"
+          },
+          "description": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Description",
+            "description": "Transaction description"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category",
+            "description": "Transaction category"
+          },
+          "amount": {
+            "anyOf": [{ "type": "number" }, { "type": "string" }],
+            "title": "Amount",
+            "description": "Transaction amount (positive for credit, negative for debit)"
+          },
+          "type": {
+            "type": "string",
+            "pattern": "^(debit|credit)$",
+            "title": "Type",
+            "description": "Transaction type"
+          }
+        },
+        "type": "object",
+        "required": ["account_id", "date", "merchant", "category", "amount", "type"],
+        "title": "TransactionCreate",
+        "description": "Transaction creation request model."
+      },
+      "TransactionListResponse": {
+        "properties": {
+          "transactions": {
+            "items": { "$ref": "#/components/schemas/Transaction" },
+            "type": "array",
+            "title": "Transactions",
+            "description": "List of transactions"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Total number of transactions"
+          },
+          "page": { "type": "integer", "title": "Page", "description": "Current page number" },
+          "page_size": {
+            "type": "integer",
+            "title": "Page Size",
+            "description": "Number of items per page"
+          },
+          "total_pages": {
+            "type": "integer",
+            "title": "Total Pages",
+            "description": "Total number of pages"
+          }
+        },
+        "type": "object",
+        "required": ["transactions", "total", "page", "page_size", "total_pages"],
+        "title": "TransactionListResponse",
+        "description": "Paginated transaction list response."
+      },
+      "TransactionSummary": {
+        "properties": {
+          "total_income": {
+            "type": "string",
+            "title": "Total Income",
+            "description": "Total income amount"
+          },
+          "total_expenses": {
+            "type": "string",
+            "title": "Total Expenses",
+            "description": "Total expenses amount"
+          },
+          "net_amount": {
+            "type": "string",
+            "title": "Net Amount",
+            "description": "Net amount (income - expenses)"
+          },
+          "transaction_count": {
+            "type": "integer",
+            "title": "Transaction Count",
+            "description": "Total number of transactions"
+          },
+          "category_breakdown": {
+            "items": { "$ref": "#/components/schemas/CategorySummary" },
+            "type": "array",
+            "title": "Category Breakdown",
+            "description": "Breakdown by category"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date",
+            "description": "Summary start date"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date",
+            "title": "End Date",
+            "description": "Summary end date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_income",
+          "total_expenses",
+          "net_amount",
+          "transaction_count",
+          "category_breakdown",
+          "start_date",
+          "end_date"
+        ],
+        "title": "TransactionSummary",
+        "description": "Transaction summary with income, expenses, and breakdown."
+      },
+      "TransactionUpdate": {
+        "properties": {
+          "category": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Category",
+            "description": "Updated category"
+          },
+          "description": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Description",
+            "description": "Updated description"
+          }
+        },
+        "type": "object",
+        "title": "TransactionUpdate",
+        "description": "Transaction update request model."
+      },
+      "UserProfile": {
+        "properties": {
+          "id": { "type": "string", "title": "Id", "description": "User's unique identifier" },
+          "email": { "type": "string", "title": "Email", "description": "User's email address" },
+          "full_name": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Full Name",
+            "description": "User's full name"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "Account creation timestamp"
+          }
+        },
+        "type": "object",
+        "required": ["id", "email", "created_at"],
+        "title": "UserProfile",
+        "description": "User profile model."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": { "anyOf": [{ "type": "string" }, { "type": "integer" }] },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": { "type": "string", "title": "Message" },
+          "type": { "type": "string", "title": "Error Type" }
+        },
+        "type": "object",
+        "required": ["loc", "msg", "type"],
+        "title": "ValidationError"
+      },
+      "ZakatAssessmentResponse": {
+        "properties": {
+          "id": { "type": "string", "title": "Id", "description": "Assessment unique identifier" },
+          "user_id": {
+            "type": "string",
+            "title": "User Id",
+            "description": "User ID who owns this assessment"
+          },
+          "breakdown": {
+            "allOf": [{ "$ref": "#/components/schemas/ZakatBreakdown" }],
+            "description": "Detailed calculation breakdown"
+          },
+          "assessment_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Assessment Date",
+            "description": "Date of assessment"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "Record creation timestamp"
+          }
+        },
+        "type": "object",
+        "required": ["id", "user_id", "breakdown", "assessment_date", "created_at"],
+        "title": "ZakatAssessmentResponse",
+        "description": "Response model for saved Zakat assessment."
+      },
+      "ZakatBreakdown": {
+        "properties": {
+          "cash": { "type": "string", "title": "Cash", "description": "Cash amount in AED" },
+          "gold_value_aed": {
+            "type": "string",
+            "title": "Gold Value Aed",
+            "description": "Gold value converted to AED"
+          },
+          "silver_value_aed": {
+            "type": "string",
+            "title": "Silver Value Aed",
+            "description": "Silver value converted to AED"
+          },
+          "equities": {
+            "type": "string",
+            "title": "Equities",
+            "description": "Stock/equity value in AED"
+          },
+          "inventory": {
+            "type": "string",
+            "title": "Inventory",
+            "description": "Business inventory value in AED"
+          },
+          "total_assets": {
+            "type": "string",
+            "title": "Total Assets",
+            "description": "Sum of all assets in AED"
+          },
+          "liabilities": {
+            "type": "string",
+            "title": "Liabilities",
+            "description": "Total outstanding debts in AED"
+          },
+          "net_wealth": {
+            "type": "string",
+            "title": "Net Wealth",
+            "description": "Total assets minus liabilities"
+          },
+          "nisab_threshold": {
+            "type": "string",
+            "title": "Nisab Threshold",
+            "description": "Nisab threshold in AED based on selected type"
+          },
+          "nisab_type": {
+            "type": "string",
+            "title": "Nisab Type",
+            "description": "Nisab calculation basis: gold or silver"
+          },
+          "is_above_nisab": {
+            "type": "boolean",
+            "title": "Is Above Nisab",
+            "description": "Whether net wealth exceeds nisab threshold"
+          },
+          "zakat_due": {
+            "type": "string",
+            "title": "Zakat Due",
+            "description": "Zakat amount due (2.5% of net wealth if above nisab)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cash",
+          "gold_value_aed",
+          "silver_value_aed",
+          "equities",
+          "inventory",
+          "total_assets",
+          "liabilities",
+          "net_wealth",
+          "nisab_threshold",
+          "nisab_type",
+          "is_above_nisab",
+          "zakat_due"
+        ],
+        "title": "ZakatBreakdown",
+        "description": "Detailed breakdown of Zakat calculation."
+      },
+      "ZakatCalculationRequest": {
+        "properties": {
+          "cash": {
+            "anyOf": [{ "type": "number", "minimum": 0.0 }, { "type": "string" }],
+            "title": "Cash",
+            "description": "Cash holdings in AED",
+            "default": "0"
+          },
+          "gold_grams": {
+            "anyOf": [{ "type": "number", "minimum": 0.0 }, { "type": "string" }],
+            "title": "Gold Grams",
+            "description": "Gold holdings in grams",
+            "default": "0"
+          },
+          "silver_grams": {
+            "anyOf": [{ "type": "number", "minimum": 0.0 }, { "type": "string" }],
+            "title": "Silver Grams",
+            "description": "Silver holdings in grams",
+            "default": "0"
+          },
+          "equities": {
+            "anyOf": [{ "type": "number", "minimum": 0.0 }, { "type": "string" }],
+            "title": "Equities",
+            "description": "Stock/equity value in AED",
+            "default": "0"
+          },
+          "inventory": {
+            "anyOf": [{ "type": "number", "minimum": 0.0 }, { "type": "string" }],
+            "title": "Inventory",
+            "description": "Business inventory value in AED",
+            "default": "0"
+          },
+          "liabilities": {
+            "anyOf": [{ "type": "number", "minimum": 0.0 }, { "type": "string" }],
+            "title": "Liabilities",
+            "description": "Outstanding debts in AED",
+            "default": "0"
+          },
+          "nisab_type": {
+            "type": "string",
+            "pattern": "^(gold|silver)$",
+            "title": "Nisab Type",
+            "description": "Nisab calculation basis: gold or silver"
+          }
+        },
+        "type": "object",
+        "required": ["nisab_type"],
+        "title": "ZakatCalculationRequest",
+        "description": "Request model for calculating Zakat."
+      },
+      "ZakatHistoryResponse": {
+        "properties": {
+          "assessments": {
+            "items": { "$ref": "#/components/schemas/ZakatAssessmentResponse" },
+            "type": "array",
+            "title": "Assessments",
+            "description": "List of past assessments"
+          },
+          "total_count": {
+            "type": "integer",
+            "title": "Total Count",
+            "description": "Total number of assessments"
+          }
+        },
+        "type": "object",
+        "required": ["assessments", "total_count"],
+        "title": "ZakatHistoryResponse",
+        "description": "Response model for user's Zakat assessment history."
+      }
+    }
+  }
+}
