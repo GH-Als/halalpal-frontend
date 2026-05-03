@@ -188,7 +188,7 @@ export const useInvestingStore = defineStore('investing', {
       console.log(`Enriching ${stocksToEnrich.length} stocks...`)
 
       // Enrich stocks sequentially to avoid rate limits
-      // AlphaVantage free tier: 5 calls per minute
+      // AlphaVantage basic plan: 75 calls per minute
       for (const stock of stocksToEnrich) {
         try {
           const zoyaStock = this.allStocks.find((s) => s.symbol === stock.symbol)
@@ -202,9 +202,9 @@ export const useInvestingStore = defineStore('investing', {
 
           this.enrichmentProgress.current++
 
-          // Rate limiting: wait 15 seconds between calls (4 per minute)
+          // Rate limiting: wait 850ms between calls (70 per minute with buffer)
           if (this.enrichmentProgress.current < stocksToEnrich.length) {
-            await new Promise((resolve) => setTimeout(resolve, 15000))
+            await new Promise((resolve) => setTimeout(resolve, 850))
           }
         } catch (error) {
           console.error(`Failed to enrich ${stock.symbol}:`, error)
